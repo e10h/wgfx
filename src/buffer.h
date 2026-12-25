@@ -1,18 +1,3 @@
-/*
- * Copyright (c) 2026 Ethan Herman (e10b). All rights reserved.
- *
- * This source code is part of the wgfx graphics library.
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Affero General Public License as published
- * by the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * For commercial licensing inquiries, proprietary integrations, or alternate
- * use-cases that fall outside the scope of the AGPLv3, please contact:
- * ethan34787@gmail.com
- */
-
 #pragma once
 
 #include "surface.h"
@@ -38,11 +23,9 @@ namespace wgfx
 
 		~VertexBuffer()
 		{
-			//if (!buffer) return;
 			if (buffer != nullptr)
 			{
-				buffer.destroy();
-				buffer.release();
+				buffer.Destroy();
 			}
 		}
 
@@ -58,7 +41,7 @@ namespace wgfx
 				return;
 			}*/
 
-			queue.writeBuffer(buffer, 0, vertices.data(), vertices.size() * sizeof(float));
+			queue.WriteBuffer(buffer, 0, vertices.data(), vertices.size() * sizeof(float));
 		}
 	};
 
@@ -82,12 +65,10 @@ namespace wgfx
 	{
 	public:
 		Buffer buffer;
-		uint32_t indexCount = 0;
+		uint32_t indexCount;
 		int id = -1;
-		bool is32Bit = false;
 
-		std::vector<uint16_t> data;
-		std::vector<uint32_t> data32;
+		std::vector<uint32_t> data;
 
 		IndexBuffer() : buffer(nullptr), indexCount(0) {} // allow for no index buff
 	};
@@ -104,9 +85,7 @@ namespace wgfx
 		}
 	};
 
-	IndexBuffer* createIndexBuffer(std::vector<uint16_t> indices = {0});
-	IndexBuffer* createIndexBufferU32(std::vector<uint32_t> indices);
-	IndexBuffer* createIndexBuffer(std::vector<uint32_t> indices);
+	IndexBuffer* createIndexBuffer(std::vector<uint32_t> indices = {0});
 
 	
 }

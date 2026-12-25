@@ -1,3 +1,0 @@
-[submodule "deps/webgpu"]
-	path = deps/webgpu
-	url = https://github.com/eliemichel/WebGPU-distribution
