@@ -8,7 +8,7 @@ endif()
 
 add_library(sdl2webgpu STATIC "sdl2webgpu.c" "sdl2webgpu.h")
 target_include_directories(sdl2webgpu PUBLIC .)
-target_link_libraries(sdl2webgpu PUBLIC ${WGFX_SDL3_TARGET} webgpu)
+target_link_libraries(sdl2webgpu PUBLIC ${WGFX_SDL3_TARGET} dawn::webgpu_dawn)
 
 
 if (APPLE)

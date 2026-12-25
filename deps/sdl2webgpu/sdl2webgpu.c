@@ -69,18 +69,16 @@ WGPUSurface SDL_GetWGPUSurface(WGPUInstance instance, SDL_Window* window) {
         return wgpuInstanceCreateSurface(
             instance,
             &(WGPUSurfaceDescriptor){
-            .label = NULL,
+                .label = { NULL, 0 },
                 .nextInChain =
-                (const WGPUChainedStruct*)&(
-                    WGPUSurfaceDescriptorFromMetalLayer) {
-                .chain =
-                    (WGPUChainedStruct){
-                        .next = NULL,
-                        .sType = WGPUSType_SurfaceDescriptorFromMetalLayer,
-                },
-                .layer = metal_layer,
-            },
-        });
+                    (const WGPUChainedStruct*)&(WGPUSurfaceSourceMetalLayer){
+                        .chain = (WGPUChainedStruct){
+                            .next = NULL,
+                            .sType = WGPUSType_SurfaceSourceMetalLayer,
+                        },
+                        .layer = metal_layer,
+                    },
+            });
     }
 #elif defined(SDL_VIDEO_DRIVER_X11)
     {
@@ -134,42 +132,21 @@ WGPUSurface SDL_GetWGPUSurface(WGPUInstance instance, SDL_Window* window) {
         return wgpuInstanceCreateSurface(
             instance,
             &(WGPUSurfaceDescriptor){
-            .label = NULL,
+                .label = { NULL, 0 },
                 .nextInChain =
-                (const WGPUChainedStruct*)&(
-                    WGPUSurfaceDescriptorFromWindowsHWND) {
-                .chain =
-                    (WGPUChainedStruct){
-                        .next = NULL,
-                        .sType = WGPUSType_SurfaceDescriptorFromWindowsHWND,
-            },
-            .hinstance = hinstance,
-            .hwnd = hwnd,
-        },
-    });
-  }
-#elif defined(__EMSCRIPTEN__)
-    {
-        return wgpuInstanceCreateSurface(
-            instance,
-            &(WGPUSurfaceDescriptor){
-            .label = NULL,
-                .nextInChain =
-                (const WGPUChainedStruct*)&(
-                    WGPUSurfaceDescriptorFromCanvasHTMLSelector) {
-                .chain =
-                    (WGPUChainedStruct){
-                        .next = NULL,
-                        .sType = WGPUSType_SurfaceDescriptorFromCanvasHTMLSelector,
-            },
-            .selector = "#canvas",
-        },
-    });
+                    (const WGPUChainedStruct*)&(WGPUSurfaceSourceWindowsHWND){
+                        .chain = (WGPUChainedStruct){
+                            .next = NULL,
+                            .sType = WGPUSType_SurfaceSourceWindowsHWND,
+                        },
+                        .hinstance = hinstance,
+                        .hwnd = hwnd,
+                    },
+            });
   }
 #else
     // TODO: See SDL_syswm.h for other possible enum values!
 //#error "Unsupported WGPU_TARGET"
-    return NULL;
 #endif
 }
 
