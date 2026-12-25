@@ -13,6 +13,7 @@ add_library(wgfx STATIC
 	src/buffer.cpp
 	src/pipeline.cpp
 	src/renderpass.cpp
+	src/staging.cpp
 	src/surface.cpp
 	src/texture.cpp
 	src/uniform.cpp

@@ -14,6 +14,7 @@ namespace wgfx
 		{
 			renderPass.End();
 			renderPass = nullptr;
+			wgfx::renderPass = nullptr;
 		}
 	}
 

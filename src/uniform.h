@@ -1,6 +1,7 @@
 #pragma once
 
 #include "texture.h"
+#include "staging.h"
 #include <vector>
 
 namespace wgfx
@@ -40,6 +41,16 @@ namespace wgfx
 		BindGroup bindGroup;
 		BindGroupLayout bindGroupLayout;
 		BindGroupLayoutDescriptor bindGroupLayoutDesc = {};
+		bool bindGroupDirty = true;
+		bool bindGroupLayoutDirty = true;
+
+		static size_t nextPow2(size_t v)
+		{
+			size_t p = 256;
+			while (p < v && p < (size_t(1) << 62))
+				p <<= 1;
+			return p;
+		}
 
 		void clear()
 		{
@@ -49,15 +60,24 @@ namespace wgfx
 
 		void touch()
 		{
-			bindGroupLayoutDesc.entryCount = layouts.size();
-			bindGroupLayoutDesc.entries = layouts.data();
-			bindGroupLayout = device.CreateBindGroupLayout(&bindGroupLayoutDesc);
+			if (bindGroupLayoutDirty || !bindGroupLayout)
+			{
+				bindGroupLayoutDesc.entryCount = layouts.size();
+				bindGroupLayoutDesc.entries = layouts.data();
+				bindGroupLayout = device.CreateBindGroupLayout(&bindGroupLayoutDesc);
+				bindGroupLayoutDirty = false;
+				bindGroupDirty = true;
+			}
 
-			BindGroupDescriptor bindGroupDesc = {};
-			bindGroupDesc.layout = bindGroupLayout;
-			bindGroupDesc.entryCount = entries.size();
-			bindGroupDesc.entries = entries.data();
-			bindGroup = device.CreateBindGroup(&bindGroupDesc);
+			if (bindGroupDirty || !bindGroup)
+			{
+				BindGroupDescriptor bindGroupDesc = {};
+				bindGroupDesc.layout = bindGroupLayout;
+				bindGroupDesc.entryCount = entries.size();
+				bindGroupDesc.entries = entries.data();
+				bindGroup = device.CreateBindGroup(&bindGroupDesc);
+				bindGroupDirty = false;
+			}
 		}
 
 		void updateUniform(Uniform* uniform, const float* array)
@@ -88,6 +108,8 @@ namespace wgfx
 			uniforms.push_back(uniform);
 			layouts.push_back(layout);
 			entries.push_back(uniform->entry);
+			bindGroupLayoutDirty = true;
+			bindGroupDirty = true;
 		}
 
 		void setTexture(Uniform* uniform)
@@ -100,6 +122,8 @@ namespace wgfx
 			uniforms.push_back(uniform);
 			layouts.push_back(layout);
 			entries.push_back(uniform->entry);
+			bindGroupLayoutDirty = true;
+			bindGroupDirty = true;
 		}
 
 		void setTextureArray(Uniform* uniform)
@@ -112,6 +136,8 @@ namespace wgfx
 			uniforms.push_back(uniform);
 			layouts.push_back(layout);
 			entries.push_back(uniform->entry);
+			bindGroupLayoutDirty = true;
+			bindGroupDirty = true;
 		}
 
 		void setSampler(Uniform* uniform)
@@ -123,6 +149,8 @@ namespace wgfx
 			uniforms.push_back(uniform);
 			layouts.push_back(layout);
 			entries.push_back(uniform->entry);
+			bindGroupLayoutDirty = true;
+			bindGroupDirty = true;
 		}
 
 		void setStorageBuffer(Uniform* uniform)
@@ -136,6 +164,8 @@ namespace wgfx
 			uniforms.push_back(uniform);
 			layouts.push_back(layout);
 			entries.push_back(uniform->entry);
+			bindGroupLayoutDirty = true;
+			bindGroupDirty = true;
 		}
 
 		void setStorageBufferRW(Uniform* uniform)
@@ -149,6 +179,8 @@ namespace wgfx
 			uniforms.push_back(uniform);
 			layouts.push_back(layout);
 			entries.push_back(uniform->entry);
+			bindGroupLayoutDirty = true;
+			bindGroupDirty = true;
 		}
 
 		void updateStorageBuffer(Uniform* uniform, const void* data, size_t size, size_t offset = 0)
@@ -161,18 +193,22 @@ namespace wgfx
 
 			if (!uniform->buffer || requiredSize > uniform->buffer.GetSize())
 			{
+				const size_t newCapacity = nextPow2(requiredSize);
 				if (uniform->buffer)
+				{
+					stagingRing.discardDestination(uniform->buffer);
 					uniform->buffer.Destroy();
+				}
 
 				BufferDescriptor desc = {};
-				desc.size = requiredSize;
+				desc.size = newCapacity;
 				desc.usage = BufferUsage::CopyDst | BufferUsage::Storage;
 				desc.mappedAtCreation = false;
 				uniform->buffer = device.CreateBuffer(&desc);
 
 				uniform->entry.buffer = uniform->buffer;
 				uniform->entry.offset = 0;
-				uniform->entry.size = requiredSize;
+				uniform->entry.size = newCapacity;
 
 				for (auto& entry : entries)
 				{
@@ -180,11 +216,12 @@ namespace wgfx
 					{
 						entry.buffer = uniform->buffer;
 						entry.offset = 0;
-						entry.size = requiredSize;
+						entry.size = newCapacity;
 						break;
 					}
 				}
 
+				bindGroupDirty = true;
 				if (bindGroupLayout)
 				{
 					BindGroupDescriptor bindGroupDesc = {};
@@ -192,10 +229,11 @@ namespace wgfx
 					bindGroupDesc.entryCount = entries.size();
 					bindGroupDesc.entries = entries.data();
 					bindGroup = device.CreateBindGroup(&bindGroupDesc);
+					bindGroupDirty = false;
 				}
 			}
 
-			queue.WriteBuffer(uniform->buffer, offset, data, alignedSize);
+			stagingRing.upload(uniform->buffer, offset, data, size);
 		}
 	};
 }

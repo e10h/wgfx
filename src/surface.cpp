@@ -1,5 +1,6 @@
 #include "surface.h"
 #include "renderpass.h"
+#include "staging.h"
 
 #include <iostream>
 #include <vector>
@@ -121,12 +122,14 @@ namespace wgfx
 	void frame()
 	{
 		reset = true;
+		stagingRing.flush(encoder);
 		CommandBufferDescriptor cmdBufferDescriptor = {};
 		cmdBufferDescriptor.label = "Command buffer";
 		CommandBuffer command = encoder.Finish(&cmdBufferDescriptor);
 		encoder = nullptr;
 
 		queue.Submit(1, &command);
+		stagingRing.onSubmitted();
 		surface.Present();
 		instance.ProcessEvents();
 	}

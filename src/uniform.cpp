@@ -75,7 +75,7 @@ namespace wgfx
 		uniform->buffer = device.CreateBuffer(&desc);
 
 		if (data != nullptr && size > 0)
-			queue.WriteBuffer(uniform->buffer, 0, data, alignedSize);
+			stagingRing.upload(uniform->buffer, 0, data, size);
 
 		uniform->entry.binding = i;
 		uniform->entry.buffer = uniform->buffer;

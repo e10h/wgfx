@@ -90,6 +90,7 @@ namespace wgfx
 		CommandEncoderDescriptor encoderDesc = {};
 		encoderDesc.label = "Frame command encoder";
 		encoder = device.CreateCommandEncoder(&encoderDesc);
+		stagingRing.flush(encoder);
 		reset = true;
 	}
 
@@ -165,7 +166,9 @@ namespace wgfx
 				renderPassDesc.depthStencilAttachment = nullptr;
 			}
 
+			stagingRing.flush(encoder);
 			renderPass = encoder.BeginRenderPass(&renderPassDesc);
+			wgfx::renderPass = renderPass;
 			if (!renderPass)
 				std::cerr << "Failed to begin render pass!" << std::endl;
 		}

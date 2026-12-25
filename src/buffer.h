@@ -32,7 +32,7 @@ namespace wgfx
 		//VertexBuffer(std::vector<float> vertices);
 		void setAttribute(int location, VertexFormat type, int offset);
 
-		void write(std::vector<float> vertices)
+		void write(const std::vector<float>& vertices)
 		{
 			/*size_t dataSize = vertices.size() * sizeof(float);
 			if (dataSize > buffer.getSize())
