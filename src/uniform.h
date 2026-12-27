@@ -47,7 +47,8 @@ namespace wgfx
 		static size_t nextPow2(size_t v)
 		{
 			size_t p = 256;
-			while (p < v && p < (size_t(1) << 62))
+			constexpr size_t kMaxPow2 = size_t(1) << (sizeof(size_t) * 8 - 2);
+			while (p < v && p < kMaxPow2)
 				p <<= 1;
 			return p;
 		}

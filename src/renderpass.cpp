@@ -47,7 +47,7 @@ namespace wgfx
 		}
 
 		wgpu::Texture texture = surfaceTexture.texture;
-		format = texture.GetFormat();
+		format = (surfaceFormat != TextureFormat::Undefined) ? surfaceFormat : texture.GetFormat();
 
 		TextureViewDescriptor viewDescriptor = {};
 		viewDescriptor.label = "Surface texture view";

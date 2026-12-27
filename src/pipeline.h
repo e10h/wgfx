@@ -129,7 +129,7 @@ namespace wgfx
 	
 	static std::string loadFromFile(const std::filesystem::path& path) {
 		std::ifstream file(path);
-		if (!file.is_open()) { return nullptr; }
+		if (!file.is_open()) { return {}; }
 		file.seekg(0, std::ios::end);
 		size_t size = file.tellg();
 		std::string shaderSource(size, ' ');

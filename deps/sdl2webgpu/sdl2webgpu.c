@@ -144,6 +144,22 @@ WGPUSurface SDL_GetWGPUSurface(WGPUInstance instance, SDL_Window* window) {
                     },
             });
   }
+#elif defined(__EMSCRIPTEN__)
+    {
+        return wgpuInstanceCreateSurface(
+            instance,
+            &(WGPUSurfaceDescriptor){
+                .label = { NULL, 0 },
+                .nextInChain =
+                    (WGPUChainedStruct*)&(WGPUEmscriptenSurfaceSourceCanvasHTMLSelector){
+                        .chain = (WGPUChainedStruct){
+                            .next = NULL,
+                            .sType = WGPUSType_EmscriptenSurfaceSourceCanvasHTMLSelector,
+                        },
+                        .selector = { "#canvas", WGPU_STRLEN },
+                    },
+            });
+    }
 #else
     // TODO: See SDL_syswm.h for other possible enum values!
 //#error "Unsupported WGPU_TARGET"

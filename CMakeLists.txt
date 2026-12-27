@@ -3,7 +3,14 @@ project(wgfx VERSION 0.1.0 LANGUAGES CXX C)
 
 option(WGFX_BUILD_SDL_BRIDGE "Build the SDL3-to-WebGPU surface bridge" ON)
 
-add_subdirectory(deps/dawn)
+if(NOT EMSCRIPTEN)
+	add_subdirectory(deps/dawn)
+else()
+	add_library(webgpu_dawn INTERFACE)
+	add_library(dawn::webgpu_dawn ALIAS webgpu_dawn)
+	target_compile_options(webgpu_dawn INTERFACE "--use-port=emdawnwebgpu")
+	target_link_options(webgpu_dawn INTERFACE "--use-port=emdawnwebgpu")
+endif()
 
 if(WGFX_BUILD_SDL_BRIDGE)
 	add_subdirectory(deps/sdl2webgpu)

@@ -183,7 +183,11 @@ namespace wgfx
 				MapMode::Write,
 				0,
 				chunk->size,
+#ifdef __EMSCRIPTEN__
+				CallbackMode::AllowSpontaneous,
+#else
 				CallbackMode::AllowProcessEvents,
+#endif
 				[pool, captured](MapAsyncStatus status, StringView) {
 					if (!pool->alive)
 						return;

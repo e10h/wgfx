@@ -30,6 +30,7 @@ namespace wgfx
 
     inline bool reset = false;
     inline bool hasTimestampQuery = false;
+    inline bool hasShaderF16 = false;
 
     inline int samples = 1;
     inline bool multiSample = false;

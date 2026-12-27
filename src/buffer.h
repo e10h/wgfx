@@ -2,6 +2,7 @@
 
 #include "surface.h"
 #include <unordered_map>
+#include <vector>
 
 namespace wgfx
 {
