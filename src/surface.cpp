@@ -62,6 +62,14 @@ namespace wgfx
 					}
 				});
 #else
+			// Sparse voxel pools grow in powers of two as caves stream in.
+			Limits supported{}, requested{};
+			adapter.GetLimits(&supported);
+			const auto capacity = std::min<uint64_t>(512ull << 20,
+			    std::min(supported.maxBufferSize, supported.maxStorageBufferBindingSize));
+			requested.maxStorageBufferBindingSize = capacity;
+			requested.maxBufferSize = std::max<uint64_t>(256ull << 20, capacity);
+			deviceDesc.requiredLimits = &requested;
 			Future deviceFuture = adapter.RequestDevice(
 				&deviceDesc,
 				CallbackMode::WaitAnyOnly,
